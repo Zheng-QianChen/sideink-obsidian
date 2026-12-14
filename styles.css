@@ -1,0 +1,164 @@
+/* Sideink for Obsidian — Strictly isolated under .si-obs-* namespace */
+.si-obs-stream {
+  padding: 10px 12px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.si-obs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.si-obs-title {
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.si-obs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.si-obs-btn {
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.si-obs-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin: 4px 0 2px;
+}
+
+.si-obs-card {
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid #d97706;
+  border-radius: 6px;
+  padding: 8px 9px;
+  background: var(--background-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.si-obs-card.is-ai {
+  border-left-color: #0891b2;
+}
+
+.si-obs-card.is-hunk {
+  border-left-color: #2563eb;
+}
+
+.si-obs-card.is-proposal {
+  border-left-color: #7c3aed;
+}
+
+.si-obs-card.is-resolved {
+  opacity: 0.6;
+}
+
+.si-obs-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.si-obs-author {
+  font-weight: 700;
+}
+
+.si-obs-card.is-ai .si-obs-author {
+  color: #0891b2;
+}
+
+.si-obs-meta {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.si-obs-quote {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  border-left: 2px solid var(--background-modifier-border);
+  padding-left: 6px;
+  font-style: italic;
+}
+
+.si-obs-body {
+  line-height: 1.48;
+  word-break: break-word;
+}
+
+.si-obs-del {
+  color: #dc2626;
+  text-decoration: line-through;
+  background: rgba(220, 38, 38, 0.09);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.si-obs-ins {
+  color: #1d4ed8;
+  text-decoration: underline;
+  background: rgba(29, 78, 216, 0.09);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.si-obs-card-foot {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.si-obs-leaf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  height: 100%;
+  overflow: hidden;
+}
+
+.si-obs-leaf-paper {
+  overflow: auto;
+  padding: 24px 32px 64px;
+  line-height: 1.75;
+}
+
+.si-obs-leaf-sheet {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.si-obs-leaf-margin {
+  border-left: 1px solid var(--background-modifier-border);
+  overflow: auto;
+  padding: 12px;
+  background: var(--background-secondary);
+}
+
+.si-obs-empty {
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 6px 0;
+}
+
+.si-obs-modal textarea {
+  width: 100%;
+  min-height: 96px;
+  margin: 8px 0;
+}
