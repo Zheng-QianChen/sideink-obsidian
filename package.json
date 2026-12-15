@@ -1,6 +1,6 @@
 {
   "name": "sideink-obsidian",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "Word-style Track Changes, zero-pollution margin comments, and AI co-editing for Markdown manuscripts.",
   "main": "main.js",
   "type": "module",

@@ -103,9 +103,9 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
     }
 
     toDOM(): HTMLElement {
-      const wrap = createEl('span', { cls: 'si-obs-cm-del-wrap' });
+      const wrap = createSpan({ cls: 'si-obs-cm-del-wrap' });
 
-      const textSpan = createEl('span', { cls: 'si-obs-cm-del-pill' });
+      const textSpan = createSpan({ cls: 'si-obs-cm-del-pill' });
       const singleLine = this.hunk.oldText.replace(/\s+/g, ' ').trim();
       const clipped =
         singleLine.length > 48
@@ -127,7 +127,7 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
         }
       });
 
-      const actSpan = createEl('span', { cls: 'si-obs-cm-inline-acts' });
+      const actSpan = createSpan({ cls: 'si-obs-cm-inline-acts' });
 
       const acc = createEl('button', {
         cls: 'si-obs-micro-act is-accept',
@@ -184,7 +184,7 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
     }
 
     toDOM(): HTMLElement {
-      const wrap = createEl('span', { cls: 'si-obs-cm-cursor-acts' });
+      const wrap = createSpan({ cls: 'si-obs-cm-cursor-acts' });
 
       const acc = createEl('button', {
         cls: 'si-obs-micro-act is-accept',

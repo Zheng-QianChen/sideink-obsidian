@@ -2067,7 +2067,7 @@ export default class SideinkObsidianPlugin extends Plugin {
     for (const leaf of leaves) {
       const view = leaf.view as unknown as MarkdownView | undefined;
       if (view && view.file?.path === file.path) {
-        this.app.workspace.revealLeaf(leaf);
+        void this.app.workspace.revealLeaf(leaf);
         return;
       }
     }
@@ -2660,14 +2660,14 @@ export default class SideinkObsidianPlugin extends Plugin {
   async activateStreamView(): Promise<void> {
     const leaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_STREAM);
     if (leaves.length > 0) {
-      this.app.workspace.revealLeaf(leaves[0]);
+      await this.app.workspace.revealLeaf(leaves[0]);
       await this.refreshViews(true);
       return;
     }
     const rightLeaf = this.app.workspace.getRightLeaf(false);
     if (rightLeaf) {
       await rightLeaf.setViewState({ type: VIEW_TYPE_STREAM, active: true });
-      this.app.workspace.revealLeaf(rightLeaf);
+      await this.app.workspace.revealLeaf(rightLeaf);
     }
   }
 
@@ -2677,11 +2677,11 @@ export default class SideinkObsidianPlugin extends Plugin {
       const rightLeaf = this.app.workspace.getRightLeaf(false);
       if (rightLeaf) {
         await rightLeaf.setViewState({ type: VIEW_TYPE_STREAM, active: true });
-        this.app.workspace.revealLeaf(rightLeaf);
+        await this.app.workspace.revealLeaf(rightLeaf);
       }
       leaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_STREAM);
     } else {
-      this.app.workspace.revealLeaf(leaves[0]);
+      await this.app.workspace.revealLeaf(leaves[0]);
     }
     const view = leaves[0]?.view;
     if (view instanceof SideinkStreamView) {
@@ -2698,7 +2698,7 @@ export default class SideinkObsidianPlugin extends Plugin {
     const leaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_READ_LEAF);
     const leaf = leaves[0] || this.app.workspace.getLeaf('tab');
     await leaf.setViewState({ type: VIEW_TYPE_READ_LEAF, active: true });
-    this.app.workspace.revealLeaf(leaf);
+    await this.app.workspace.revealLeaf(leaf);
     await this.refreshViews(true);
   }
 
@@ -2918,11 +2918,11 @@ export default class SideinkObsidianPlugin extends Plugin {
       const rightLeaf = this.app.workspace.getRightLeaf(false);
       if (rightLeaf) {
         await rightLeaf.setViewState({ type: VIEW_TYPE_STREAM, active: true });
-        this.app.workspace.revealLeaf(rightLeaf);
+        await this.app.workspace.revealLeaf(rightLeaf);
       }
       leaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_STREAM);
     } else {
-      this.app.workspace.revealLeaf(leaves[0]);
+      await this.app.workspace.revealLeaf(leaves[0]);
     }
     const streamView = leaves[0]?.view;
     if (streamView instanceof SideinkStreamView) {
