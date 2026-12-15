@@ -126,10 +126,28 @@ function buildZipBuffer(entries: ZipEntry[]): Buffer {
 
 // ==================== OOXML Escaping & Image Dimension Helpers ====================
 
+function stripIllegalXmlChars(s: string): string {
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (
+      (c >= 0x00 && c <= 0x08) ||
+      c === 0x0b ||
+      c === 0x0c ||
+      (c >= 0x0e && c <= 0x1f) ||
+      c === 0xfffe ||
+      c === 0xffff
+    ) {
+      continue;
+    }
+    out += s[i];
+  }
+  return out;
+}
+
 function xmlEsc(s: string): string {
   // Strip illegal XML 1.0 control chars except \t, \n, \r
-  return s
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
+  return stripIllegalXmlChars(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

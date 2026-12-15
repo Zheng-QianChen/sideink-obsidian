@@ -1,15 +1,19 @@
+import { getLanguage } from 'obsidian';
+
 export type SideinkLangSetting = 'auto' | 'zh' | 'en';
 export type ResolvedLang = 'zh' | 'en';
 
 export function resolveObsidianLang(setting: SideinkLangSetting | undefined): ResolvedLang {
   if (setting === 'zh' || setting === 'en') return setting;
   try {
+    if (typeof getLanguage === 'function') {
+      const obsLang = getLanguage();
+      if (obsLang) return obsLang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    }
     if (typeof window !== 'undefined') {
-      const w = window as unknown as { moment?: { locale?: () => string }; i18next?: { language?: string } };
+      const w = window as unknown as { moment?: { locale?: () => string } };
       const momentLoc = typeof w.moment?.locale === 'function' ? w.moment.locale() : '';
       if (momentLoc) return momentLoc.toLowerCase().startsWith('zh') ? 'zh' : 'en';
-      const obsLang = window.localStorage?.getItem('language');
-      if (obsLang) return obsLang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
     }
     if (typeof document !== 'undefined' && document.documentElement?.lang) {
       return document.documentElement.lang.toLowerCase().startsWith('zh') ? 'zh' : 'en';

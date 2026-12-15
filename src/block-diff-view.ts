@@ -236,19 +236,19 @@ function attachLineMetadata(el: HTMLElement, startLine: number, endLine: number)
  * Builds crisp inline micro `✓` / `✕` buttons directly inside a revision span or block (ZERO big floating popovers!).
  */
 function createInlineMicroActions(
-  doc: Document,
+  _doc: Document,
   hunk: RevisionHunkV3,
   opts: WordStudioRenderOptions,
   extraClass = 'si-obs-cm-inline-acts',
 ): HTMLElement {
-  const actWrap = doc.createElement('span');
-  actWrap.className = extraClass;
+  const actWrap = createEl('span', { cls: extraClass });
 
-  const acc = doc.createElement('button');
-  acc.type = 'button';
-  acc.className = 'si-obs-micro-act is-accept';
-  acc.textContent = '✓';
-  acc.title = opts.acceptTip || 'Accept';
+  const acc = createEl('button', {
+    cls: 'si-obs-micro-act is-accept',
+    text: '✓',
+    title: opts.acceptTip || 'Accept',
+    attr: { type: 'button' },
+  });
   acc.addEventListener('mousedown', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -259,11 +259,12 @@ function createInlineMicroActions(
     opts.onAcceptHunk?.(hunk);
   });
 
-  const rej = doc.createElement('button');
-  rej.type = 'button';
-  rej.className = 'si-obs-micro-act is-reject';
-  rej.textContent = '✕';
-  rej.title = opts.rejectTip || 'Reject';
+  const rej = createEl('button', {
+    cls: 'si-obs-micro-act is-reject',
+    text: '✕',
+    title: opts.rejectTip || 'Reject',
+    attr: { type: 'button' },
+  });
   rej.addEventListener('mousedown', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -286,9 +287,7 @@ function enhanceRenderedImages(
   onAnnotate?: (img: HTMLImageElement, line: number) => void,
 ): void {
   if (!onAnnotate) return;
-  const doc = root.ownerDocument;
-  root.querySelectorAll('img').forEach((imgNode) => {
-    const img = imgNode as HTMLImageElement;
+  root.querySelectorAll('img').forEach((img) => {
     if (img.dataset.siEnhanced === '1') return;
     img.dataset.siEnhanced = '1';
     img.title = hint;
@@ -302,16 +301,16 @@ function enhanceRenderedImages(
 
     const parent = img.parentElement;
     if (!parent) return;
-    const holder = doc.createElement('span');
-    holder.className = 'si-obs-img-holder';
+    const holder = createEl('span', { cls: 'si-obs-img-holder' });
     parent.insertBefore(holder, img);
     holder.appendChild(img);
 
-    const btn = doc.createElement('button');
-    btn.type = 'button';
-    btn.className = 'si-obs-img-annotate-btn';
-    btn.textContent = btnLabel;
-    btn.title = hint;
+    const btn = createEl('button', {
+      cls: 'si-obs-img-annotate-btn',
+      text: btnLabel,
+      title: hint,
+      attr: { type: 'button' },
+    });
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -335,8 +334,7 @@ function renderInlineProseDiff(
   const tagName: keyof HTMLElementTagNameMap = headingMatch
     ? (`h${Math.min(6, headingMatch[1].length)}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6')
     : 'p';
-  const blockEl = doc.createElement(tagName);
-  blockEl.className = 'si-obs-rev-inline-block';
+  const blockEl = createEl(tagName, { cls: 'si-obs-rev-inline-block' });
 
   let cursor = headingMatch && oldText.startsWith(headingMatch[0]) ? headingMatch[0].length : 0;
   for (const h of localHunks) {
@@ -345,16 +343,13 @@ function renderInlineProseDiff(
       blockEl.appendChild(doc.createTextNode(newText.slice(cursor, h.newStart)));
     }
     const matched = matchFullDocHunk(h, startLine, endLine, opts.fullDocHunks);
-    const unit = doc.createElement('span');
-    unit.className = 'si-obs-rev-unit';
+    const unit = createEl('span', { cls: 'si-obs-rev-unit' });
     if (matched) {
       unit.dataset.siHunkId = matched.id;
     }
 
     if (h.oldText) {
-      const del = doc.createElement('del');
-      del.className = 'si-obs-del si-obs-rev-hit';
-      del.textContent = h.oldText;
+      const del = createEl('del', { cls: 'si-obs-del si-obs-rev-hit', text: h.oldText });
       if (matched) {
         del.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -368,9 +363,7 @@ function renderInlineProseDiff(
       unit.appendChild(del);
     }
     if (h.newText) {
-      const ins = doc.createElement('ins');
-      ins.className = 'si-obs-ins si-obs-rev-hit';
-      ins.textContent = h.newText;
+      const ins = createEl('ins', { cls: 'si-obs-ins si-obs-rev-hit', text: h.newText });
       if (matched) {
         ins.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -412,8 +405,7 @@ export async function renderWordStudioDocument(opts: WordStudioRenderOptions): P
     hunkForBox?: RevisionHunkV3 | null,
     part?: 'del' | 'ins',
   ) => {
-    const box = doc.createElement('div');
-    box.className = cls;
+    const box = createEl('div', { cls });
     attachLineMetadata(box, blk.startLine, blk.endLine);
     if (hunkForBox) {
       box.dataset.siHunkId = hunkForBox.id;
@@ -430,9 +422,7 @@ export async function renderWordStudioDocument(opts: WordStudioRenderOptions): P
     }
     container.appendChild(box);
     if (asRawPre) {
-      const pre = doc.createElement('pre');
-      pre.className = 'si-obs-rev-pre';
-      pre.textContent = blk.text;
+      const pre = createEl('pre', { cls: 'si-obs-rev-pre', text: blk.text });
       box.appendChild(pre);
     } else {
       await MarkdownRenderer.render(app, blk.text, box, sourcePath, component);
@@ -470,14 +460,12 @@ export async function renderWordStudioDocument(opts: WordStudioRenderOptions): P
       const safeRaw = op.block.kind === 'code' || op.block.kind === 'table';
       await renderMarkdownBlock(op.block, 'si-obs-rev-del', safeRaw, hit, 'del');
     } else if (op.oldBlock.kind === 'prose' && op.newBlock.kind === 'prose') {
-      const wrap = doc.createElement('div');
-      wrap.className = 'si-obs-rev-inline-wrap';
+      const wrap = createEl('div', { cls: 'si-obs-rev-inline-wrap' });
       attachLineMetadata(wrap, op.newBlock.startLine, op.newBlock.endLine);
       renderInlineProseDiff(doc, op.oldBlock.text, op.newBlock.text, op.newBlock.startLine, op.newBlock.endLine, wrap, opts);
       container.appendChild(wrap);
     } else {
-      const pair = doc.createElement('div');
-      pair.className = 'si-obs-rev-pair';
+      const pair = createEl('div', { cls: 'si-obs-rev-pair' });
       attachLineMetadata(pair, op.newBlock.startLine, op.newBlock.endLine);
       container.appendChild(pair);
 
@@ -487,8 +475,7 @@ export async function renderWordStudioDocument(opts: WordStudioRenderOptions): P
         pair.classList.add('si-obs-rev-block-hit');
       }
 
-      const delBox = doc.createElement('div');
-      delBox.className = 'si-obs-rev-del';
+      const delBox = createEl('div', { cls: 'si-obs-rev-del' });
       if (hit) {
         delBox.addEventListener('click', (e) => {
           if ((e.target as HTMLElement)?.closest('button')) return;
@@ -498,16 +485,14 @@ export async function renderWordStudioDocument(opts: WordStudioRenderOptions): P
       }
       pair.appendChild(delBox);
       if (op.oldBlock.kind === 'code' || op.oldBlock.kind === 'table') {
-        const pre = doc.createElement('pre');
-        pre.className = 'si-obs-rev-pre';
-        pre.textContent = op.oldBlock.text;
+        const pre = createEl('pre', { cls: 'si-obs-rev-pre', text: op.oldBlock.text });
         delBox.appendChild(pre);
       } else {
         await MarkdownRenderer.render(app, op.oldBlock.text, delBox, sourcePath, component);
       }
       if (isStale()) return;
 
-      const insBox = doc.createElement('div');
+      const insBox = createEl('div', { cls: 'si-obs-rev-ins' });
       insBox.className = 'si-obs-rev-ins';
       if (hit) {
         insBox.addEventListener('click', (e) => {

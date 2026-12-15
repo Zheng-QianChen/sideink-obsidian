@@ -1,6 +1,6 @@
 {
   "name": "sideink-obsidian",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Word-style Track Changes, zero-pollution margin comments, and AI co-editing for Markdown manuscripts.",
   "main": "main.js",
   "type": "module",
@@ -10,9 +10,12 @@
     "build": "node build.mjs"
   },
   "devDependencies": {
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.44.2",
     "@types/node": "^22.0.0",
     "diff": "^7.0.0",
     "esbuild": "^0.25.0",
+    "obsidian": "latest",
     "typescript": "^5.8.0"
   }
 }

@@ -1,10 +1,10 @@
 {
   "id": "sideink",
   "name": "Sideink",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "minAppVersion": "1.5.0",
   "description": "Word-style Track Changes, zero-pollution margin comments, and AI co-editing for Markdown manuscripts.",
   "author": "Zheng-QianChen",
-  "authorUrl": "https://github.com/Zheng-QianChen/sideink",
+  "authorUrl": "https://github.com/Zheng-QianChen",
   "isDesktopOnly": true
 }

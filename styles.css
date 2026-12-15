@@ -792,8 +792,18 @@ button.si-obs-float-btn:not(.clickable-icon) {
   user-select: none;
 }
 
+button.si-obs-float-btn.is-visible:not(.clickable-icon) {
+  display: inline-flex;
+}
+
 button.si-obs-float-btn:not(.clickable-icon):hover {
   background: var(--si-accent-hover, #1d49bc);
+}
+
+.si-obs-stream .is-hidden,
+.si-obs-leaf .is-hidden,
+.si-obs-modal .is-hidden {
+  display: none;
 }
 
 /* ==================== Right Sidebar Paragraph-Synced (随段) Rail & Inline Draft Composer ==================== */
@@ -886,6 +896,10 @@ button.si-obs-float-btn:not(.clickable-icon):hover {
   cursor: pointer;
 }
 
+.si-obs-stream button.si-obs-above-pill.is-visible:not(.clickable-icon) {
+  display: inline-flex;
+}
+
 .si-obs-stream button.si-obs-above-pill:not(.clickable-icon):hover {
   background: var(--si-accent-soft);
 }
@@ -943,6 +957,7 @@ button.si-obs-float-btn:not(.clickable-icon):hover {
 }
 
 /* ==================== 1:1 Flagship Word Review Studio ==================== */
+.view-content.si-obs-leaf,
 .si-obs-leaf {
   display: flex;
   flex-direction: column;
@@ -950,7 +965,7 @@ button.si-obs-float-btn:not(.clickable-icon):hover {
   overflow: hidden;
   background: var(--si-desk, var(--background-secondary));
   color: var(--si-text, var(--text-normal));
-  padding: 0 !important;
+  padding: 0;
 }
 
 .si-obs-studio-chrome {
@@ -1096,17 +1111,17 @@ button.si-obs-float-btn:not(.clickable-icon):hover {
 }
 
 @media (max-width: 640px) {
-  .si-obs-studio-canvas {
+  .si-obs-leaf .si-obs-studio-canvas {
     grid-template-columns: 1fr;
   }
-  .si-obs-margin-rail {
-    position: static !important;
-    min-height: 0 !important;
+  .si-obs-leaf .si-obs-margin-rail {
+    position: static;
+    min-height: 0;
   }
-  .si-obs-margin-rail .si-obs-margin-card {
-    position: static !important;
-    top: auto !important;
-    width: auto !important;
+  .si-obs-leaf .si-obs-margin-rail .si-obs-margin-card {
+    position: static;
+    top: auto;
+    width: auto;
   }
 }
 
@@ -1255,7 +1270,6 @@ button.si-obs-img-annotate-btn:not(.clickable-icon) {
   color: var(--si-del);
   background-color: var(--si-del-bg);
   text-decoration: line-through;
-  text-decoration-color: var(--si-del);
   border-radius: 3px;
   padding: 0 3px;
   margin-right: 3px;
@@ -1275,7 +1289,8 @@ button.si-obs-img-annotate-btn:not(.clickable-icon) {
   cursor: pointer;
 }
 
-body.si-obs-hide-store .nav-folder:has(> .nav-folder-title[data-path="_sideink"]) {
+body.si-obs-hide-store .nav-folder-title[data-path="_sideink"],
+body.si-obs-hide-store .nav-folder-title[data-path="_sideink"] + .nav-folder-children {
   display: none;
 }
 
@@ -1365,8 +1380,8 @@ body.si-obs-hide-store .nav-folder:has(> .nav-folder-title[data-path="_sideink"]
 
 .si-obs-fig-box {
   position: absolute;
-  border: 2px solid #e11d48;
-  background: rgba(225, 29, 72, 0.12);
+  border: 2px solid var(--si-rc, #e11d48);
+  background: color-mix(in srgb, var(--si-rc, #e11d48) 12%, transparent);
   border-radius: 3px;
   pointer-events: none;
 }
@@ -1385,6 +1400,7 @@ body.si-obs-hide-store .nav-folder:has(> .nav-folder-title[data-path="_sideink"]
   line-height: 1.2;
   padding: 1px 5px;
   border-radius: 3px;
+  background: var(--si-rc, #e11d48);
   color: #ffffff;
   white-space: nowrap;
 }

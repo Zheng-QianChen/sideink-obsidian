@@ -23,7 +23,7 @@ export interface RejectMergeResult {
 }
 
 const CJK_RE = /[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/;
-const DELIM_RE = /^[\s\u3000，。！？；：、（）【】《》“”‘’,.!?;:()\[\]{}"'<>\/\\|+-=*_~`^@#$%&]+$/;
+const DELIM_RE = /^[\s\u3000，。！？；：、（）【】《》“”‘’,.!?;:()[\]{}"'<>/\\|+-=*_~`^@#$%&]+$/;
 const MAX_ATOMIC_CMD_LEN = 256;
 const MAX_INLINE_MATH_LEN = 128;
 

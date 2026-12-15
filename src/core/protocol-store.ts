@@ -830,7 +830,7 @@ export class SideinkProtocolStore {
     const idxPath = this.checkpointIndexPath(docKey);
     if (!fs.existsSync(idxPath)) return [];
     try {
-      const parsed = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
+      const parsed: unknown = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
       return Array.isArray(parsed) ? (parsed as CheckpointMeta[]) : [];
     } catch {
       return [];

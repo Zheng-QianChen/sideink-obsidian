@@ -16,6 +16,7 @@ import {
   debounce,
   editorInfoField,
   type Editor,
+  type MarkdownFileInfo,
   type Menu,
   type WorkspaceLeaf,
 } from 'obsidian';
@@ -98,15 +99,12 @@ function clearElement(el: HTMLElement): void {
 }
 
 function makeEl<K extends keyof HTMLElementTagNameMap>(
-  doc: Document,
+  _doc: Document,
   tag: K,
   className?: string,
   text?: string,
 ): HTMLElementTagNameMap[K] {
-  const el = doc.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
+  return createEl(tag, { cls: className, text });
 }
 
 function formatCategoryLabel(cat: CommentCategory, t: ObsidianStrings): string {
@@ -162,14 +160,12 @@ function highlightFindMatches(root: HTMLElement, query: string): HTMLElement[] {
   for (const textNode of nodes) {
     const val = textNode.nodeValue || '';
     const low = val.toLowerCase();
-    const frag = doc.createDocumentFragment();
+    const frag = createFragment();
     let idx = 0;
     let found = low.indexOf(needle, idx);
     while (found !== -1) {
       if (found > idx) frag.appendChild(doc.createTextNode(val.slice(idx, found)));
-      const mark = doc.createElement('mark');
-      mark.className = 'si-obs-find-hit';
-      mark.textContent = val.slice(found, found + needle.length);
+      const mark = createEl('mark', { cls: 'si-obs-find-hit', text: val.slice(found, found + needle.length) });
       frag.appendChild(mark);
       hits.push(mark);
       idx = found + needle.length;
@@ -342,7 +338,7 @@ function buildInlineDraftComposerCard(
   foot.append(cancelBtn, saveBtn);
   card.appendChild(foot);
 
-  setTimeout(() => {
+  window.setTimeout(() => {
     if (doc.body.contains(ta)) {
       ta.focus();
       ta.setSelectionRange(ta.value.length, ta.value.length);
@@ -463,7 +459,7 @@ class SideinkStreamView extends ItemView {
     this.replyingThreadId = null;
     await this.render(true);
     this.repositionSyncedCards(draft.file.path);
-    const target = this.contentEl.querySelector('[data-si-card-id="__draft__"]') as HTMLElement | null;
+    const target = this.contentEl.querySelector<HTMLElement>('[data-si-card-id="__draft__"]');
     target?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
@@ -473,12 +469,12 @@ class SideinkStreamView extends ItemView {
     this.focusedCardId = cardId;
     await this.render(true);
     this.repositionSyncedCards();
-    const target = this.contentEl.querySelector(`[data-si-card-id="${cardId.replace(/"/g, '')}"]`) as HTMLElement | null;
+    const target = this.contentEl.querySelector<HTMLElement>(`[data-si-card-id="${cardId.replace(/"/g, '')}"]`);
     if (target) {
-      target.style.display = '';
+      target.classList.remove('is-hidden');
       target.classList.add('is-focused');
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => target.classList.remove('is-focused'), 2200);
+      window.setTimeout(() => target.classList.remove('is-focused'), 2200);
     }
     this.focusedCardId = null;
   }
@@ -509,10 +505,10 @@ class SideinkStreamView extends ItemView {
     });
 
     if (!hasLiveEditor) {
-      ctx.abovePill.style.display = 'none';
+      ctx.abovePill.classList.remove('is-visible');
       let cursorTop = 4;
       for (const { item } of measured) {
-        item.el.style.display = '';
+        item.el.classList.remove('is-hidden');
         item.el.style.top = `${cursorTop}px`;
         cursorTop += (item.el.offsetHeight || 112) + 8;
       }
@@ -531,22 +527,22 @@ class SideinkStreamView extends ItemView {
     }
 
     for (const ab of aboveItems) {
-      ab.el.style.display = 'none';
+      ab.el.classList.add('is-hidden');
     }
 
     if (aboveItems.length > 0) {
-      ctx.abovePill.style.display = 'inline-flex';
+      ctx.abovePill.classList.add('is-visible');
       ctx.abovePill.textContent = t.syncAbovePill(aboveItems.length);
       const nearestAbove = aboveItems[aboveItems.length - 1];
       ctx.abovePill.onclick = () => this.plugin.jumpToLine(ctx.file, nearestAbove.line);
     } else {
-      ctx.abovePill.style.display = 'none';
+      ctx.abovePill.classList.remove('is-visible');
     }
 
     let cursorTop = aboveItems.length > 0 ? 32 : 4;
     const gap = 8;
     for (const { item, coords } of visibleEntries) {
-      item.el.style.display = '';
+      item.el.classList.remove('is-hidden');
       const desired = coords ? Math.round(coords.top - railRect.top) : cursorTop;
       const placedTop = Math.max(cursorTop, desired);
       item.el.style.top = `${placedTop}px`;
@@ -772,7 +768,6 @@ class SideinkStreamView extends ItemView {
       const syncRail = makeEl(doc, 'div', 'si-obs-sync-rail');
       const abovePill = makeEl(doc, 'button', 'si-obs-above-pill');
       abovePill.type = 'button';
-      abovePill.style.display = 'none';
       syncRail.appendChild(abovePill);
 
       const syncStage = makeEl(doc, 'div', 'si-obs-sync-stage');
@@ -843,7 +838,7 @@ class SideinkStreamView extends ItemView {
         items: syncItems,
       };
       this.repositionSyncedCards(state.file.path);
-      setTimeout(() => this.repositionSyncedCards(state.file.path), 100);
+      window.setTimeout(() => this.repositionSyncedCards(state.file.path), 100);
       if (typeof ResizeObserver !== 'undefined') {
         this.resizeObserver = new ResizeObserver(() => this.repositionSyncedCards(state.file.path));
         this.resizeObserver.observe(syncRail);
@@ -1133,7 +1128,7 @@ class SideinkStreamView extends ItemView {
       row.append(sendBtn, cancelBtn);
       box.append(ta, row);
       card.appendChild(box);
-      setTimeout(() => ta.focus(), 10);
+      window.setTimeout(() => ta.focus(), 10);
     }
 
     const foot = makeEl(doc, 'div', 'si-obs-card-foot');
@@ -1192,7 +1187,7 @@ class SideinkReadLeafView extends ItemView {
     this.draftComment = draft;
     this.replyingThreadId = null;
     await this.render(true);
-    const target = this.contentEl.querySelector('[data-si-card-id="__draft__"]') as HTMLElement | null;
+    const target = this.contentEl.querySelector<HTMLElement>('[data-si-card-id="__draft__"]');
     target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
@@ -1251,7 +1246,7 @@ class SideinkReadLeafView extends ItemView {
     const gen = ++this.renderGeneration;
     const el = this.contentEl;
     const doc = el.ownerDocument;
-    const prevScrollPane = el.querySelector('.si-obs-studio-scroll') as HTMLElement | null;
+    const prevScrollPane = el.querySelector<HTMLElement>('.si-obs-studio-scroll');
     const prevScrollTop = prevScrollPane ? prevScrollPane.scrollTop : 0;
     this.removeFloatBtn();
     this.disconnectObserver();
@@ -1427,7 +1422,7 @@ class SideinkReadLeafView extends ItemView {
       });
       fBar.append(fInput, findCounterEl, fPrev, fNext, fClose);
       el.appendChild(fBar);
-      setTimeout(() => fInput.focus(), 15);
+      window.setTimeout(() => fInput.focus(), 15);
     }
 
     // ==================== Studio Body (TOC Drawer + Unified Scroll Paper & Word-Aligned Margin Rail) ====================
@@ -1561,7 +1556,7 @@ class SideinkReadLeafView extends ItemView {
     // Selection floating "+ Comment / + 批注" button on the paper sheet
     const hideFloat = () => {
       this.pendingQuote = '';
-      if (this.floatBtn) this.floatBtn.style.display = 'none';
+      if (this.floatBtn) this.floatBtn.classList.remove('is-visible');
     };
 
     sheet.addEventListener('mouseup', () => {
@@ -1580,9 +1575,7 @@ class SideinkReadLeafView extends ItemView {
       }
       this.pendingQuote = text.slice(0, 400);
       if (!this.floatBtn) {
-        const btn = doc.createElement('button');
-        btn.type = 'button';
-        btn.className = 'si-obs-float-btn';
+        const btn = createEl('button', { cls: 'si-obs-float-btn', attr: { type: 'button' } });
         btn.addEventListener('mousedown', (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -1602,7 +1595,7 @@ class SideinkReadLeafView extends ItemView {
       const centerX = rect.left + rect.width / 2;
       this.floatBtn.style.left = `${Math.round(Math.max(12, Math.min(vw - 110, centerX - 42)))}px`;
       this.floatBtn.style.top = `${Math.round(rect.top > 52 ? rect.top - 36 : rect.bottom + 6)}px`;
-      this.floatBtn.style.display = 'inline-flex';
+      this.floatBtn.classList.add('is-visible');
     });
     scrollPane.addEventListener('scroll', hideFloat, { passive: true });
 
@@ -1642,7 +1635,7 @@ class SideinkReadLeafView extends ItemView {
     // Align Word-style margin cards vertically alongside their matching manuscript paragraphs!
     const layoutCards = () => this.layoutMarginCards(sheet, marginRail, marginCards);
     layoutCards();
-    setTimeout(layoutCards, 180);
+    window.setTimeout(layoutCards, 180);
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => layoutCards());
       this.resizeObserver.observe(sheet);
@@ -1655,7 +1648,7 @@ class SideinkReadLeafView extends ItemView {
   }
 
   private findBlockElementForLine(sheet: HTMLElement, targetLine: number): HTMLElement | null {
-    const blocks = Array.from(sheet.querySelectorAll('[data-si-line-start]')) as HTMLElement[];
+    const blocks = Array.from(sheet.querySelectorAll<HTMLElement>('[data-si-line-start]'));
     if (blocks.length === 0) return null;
     let best: HTMLElement = blocks[0];
     let bestDist = Infinity;
@@ -1679,7 +1672,12 @@ class SideinkReadLeafView extends ItemView {
   ): void {
     if (cards.length === 0) return;
     const railRect = rail.getBoundingClientRect();
-    if (railRect.width < 120) return;
+    const isStacked = (rail.ownerDocument.defaultView?.innerWidth ?? 1200) <= 640;
+    if (railRect.width < 120 || isStacked) {
+      rail.style.removeProperty('min-height');
+      for (const item of cards) item.el.style.removeProperty('top');
+      return;
+    }
 
     const sorted = [...cards].sort((a, b) => a.line - b.line);
     let cursorTop = 0;
@@ -1701,7 +1699,7 @@ class SideinkReadLeafView extends ItemView {
   }
 
   private stepRevision(sheet: HTMLElement, delta: number): void {
-    const nodes = Array.from(sheet.querySelectorAll('[data-si-hunk-id]')) as HTMLElement[];
+    const nodes = Array.from(sheet.querySelectorAll<HTMLElement>('[data-si-hunk-id]'));
     if (nodes.length === 0) return;
     // Deduplicate consecutive del+ins belonging to the same hunk
     const unique: HTMLElement[] = [];
@@ -1718,7 +1716,7 @@ class SideinkReadLeafView extends ItemView {
     const hit = unique[this.currentHunkNavIdx];
     hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
     hit.classList.add('is-pulse');
-    setTimeout(() => hit.classList.remove('is-pulse'), 1500);
+    window.setTimeout(() => hit.classList.remove('is-pulse'), 1500);
   }
 
   private renderMarginCard(
@@ -1804,7 +1802,7 @@ class SideinkReadLeafView extends ItemView {
       row.append(sendBtn, cancelBtn);
       box.append(ta, row);
       card.appendChild(box);
-      setTimeout(() => ta.focus(), 10);
+      window.setTimeout(() => ta.focus(), 10);
     }
 
     const foot = makeEl(doc, 'div', 'si-obs-card-foot');
@@ -2006,7 +2004,7 @@ export default class SideinkObsidianPlugin extends Plugin {
   private getFileForCm6View(view: EditorView): TFile | null {
     try {
       if (editorInfoField && typeof view.state?.field === 'function') {
-        const info = view.state.field(editorInfoField as never, false) as { file?: TFile | null } | undefined;
+        const info = view.state.field(editorInfoField, false);
         if (info?.file) return info.file;
       }
     } catch {
@@ -2076,7 +2074,13 @@ export default class SideinkObsidianPlugin extends Plugin {
     void this.app.workspace.openLinkText(file.path, '', false);
   }
 
-  async onload(): Promise<void> {
+  initPromise: Promise<void> = Promise.resolve();
+
+  onload(): void {
+    this.initPromise = this.initPlugin();
+  }
+
+  async initPlugin(): Promise<void> {
     const saved = (await this.loadData()) as Partial<SideinkObsidianSettings> | null;
     this.settings = { ...DEFAULT_SETTINGS, ...(saved || {}) };
     this.syncBodyClasses();
@@ -2171,9 +2175,9 @@ export default class SideinkObsidianPlugin extends Plugin {
     this.addCommand({
       id: 'add-comment-selection',
       name: 'Add comment on selection',
-      editorCallback: (editor: Editor, view: MarkdownView) => {
-        if (!view.file) return;
-        this.openCommentModalForSelection(editor, view.file);
+      editorCallback: (editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => {
+        if (!ctx.file) return;
+        this.openCommentModalForSelection(editor, ctx.file);
       },
     });
 
@@ -2343,7 +2347,7 @@ export default class SideinkObsidianPlugin extends Plugin {
     const host = mdView?.contentEl;
     if (!host || !host.ownerDocument) return;
 
-    const existing = host.querySelector(':scope > .si-obs-editor-ribbon') as HTMLElement | null;
+    const existing = host.querySelector<HTMLElement>(':scope > .si-obs-editor-ribbon');
     const isTracked = state.baselineContent !== null || state.threads.length > 0;
     if (!isTracked) {
       existing?.remove();

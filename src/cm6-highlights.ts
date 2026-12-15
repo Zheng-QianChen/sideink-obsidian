@@ -103,11 +103,9 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
     }
 
     toDOM(): HTMLElement {
-      const wrap = document.createElement('span');
-      wrap.className = 'si-obs-cm-del-wrap';
+      const wrap = createEl('span', { cls: 'si-obs-cm-del-wrap' });
 
-      const textSpan = document.createElement('span');
-      textSpan.className = 'si-obs-cm-del-pill';
+      const textSpan = createEl('span', { cls: 'si-obs-cm-del-pill' });
       const singleLine = this.hunk.oldText.replace(/\s+/g, ' ').trim();
       const clipped =
         singleLine.length > 48
@@ -129,14 +127,14 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
         }
       });
 
-      const actSpan = document.createElement('span');
-      actSpan.className = 'si-obs-cm-inline-acts';
+      const actSpan = createEl('span', { cls: 'si-obs-cm-inline-acts' });
 
-      const acc = document.createElement('button');
-      acc.type = 'button';
-      acc.className = 'si-obs-micro-act is-accept';
-      acc.textContent = '✓';
-      acc.title = callbacks.getAcceptTip();
+      const acc = createEl('button', {
+        cls: 'si-obs-micro-act is-accept',
+        text: '✓',
+        title: callbacks.getAcceptTip(),
+        attr: { type: 'button' },
+      });
       acc.addEventListener('mousedown', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -147,11 +145,12 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
         callbacks.onAcceptHunk(this.view, this.hunk.id);
       });
 
-      const rej = document.createElement('button');
-      rej.type = 'button';
-      rej.className = 'si-obs-micro-act is-reject';
-      rej.textContent = '✕';
-      rej.title = callbacks.getRejectTip();
+      const rej = createEl('button', {
+        cls: 'si-obs-micro-act is-reject',
+        text: '✕',
+        title: callbacks.getRejectTip(),
+        attr: { type: 'button' },
+      });
       rej.addEventListener('mousedown', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -185,14 +184,14 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
     }
 
     toDOM(): HTMLElement {
-      const wrap = document.createElement('span');
-      wrap.className = 'si-obs-cm-cursor-acts';
+      const wrap = createEl('span', { cls: 'si-obs-cm-cursor-acts' });
 
-      const acc = document.createElement('button');
-      acc.type = 'button';
-      acc.className = 'si-obs-micro-act is-accept';
-      acc.textContent = '✓';
-      acc.title = callbacks.getAcceptTip();
+      const acc = createEl('button', {
+        cls: 'si-obs-micro-act is-accept',
+        text: '✓',
+        title: callbacks.getAcceptTip(),
+        attr: { type: 'button' },
+      });
       acc.addEventListener('mousedown', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -203,11 +202,12 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
         callbacks.onAcceptHunk(this.view, this.hunkId);
       });
 
-      const rej = document.createElement('button');
-      rej.type = 'button';
-      rej.className = 'si-obs-micro-act is-reject';
-      rej.textContent = '✕';
-      rej.title = callbacks.getRejectTip();
+      const rej = createEl('button', {
+        cls: 'si-obs-micro-act is-reject',
+        text: '✕',
+        title: callbacks.getRejectTip(),
+        attr: { type: 'button' },
+      });
       rej.addEventListener('mousedown', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -303,8 +303,8 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
 
   const plugin = ViewPlugin.fromClass(
     class {
-      private timer: ReturnType<typeof setTimeout> | null = null;
-      private selTimer: ReturnType<typeof setTimeout> | null = null;
+      private timer: number | null = null;
+      private selTimer: number | null = null;
       private scrollRaf: number | null = null;
       private floatBtn: HTMLButtonElement | null = null;
       private isMouseDown = false;
@@ -329,7 +329,7 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
         this.hideFloatBtn();
         if (this.scrollRaf !== null) return;
         const win = this.view.dom.ownerDocument.defaultView;
-        const scheduleFrame = win?.requestAnimationFrame?.bind(win) || ((cb: () => void) => setTimeout(cb, 16) as unknown as number);
+        const scheduleFrame = win?.requestAnimationFrame?.bind(win) || ((cb: () => void) => window.setTimeout(cb, 16));
         this.scrollRaf = scheduleFrame(() => {
           this.scrollRaf = null;
           const fp = callbacks.getFilePathForView(this.view);
@@ -338,7 +338,7 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
       };
 
       private readonly onBlur = () => {
-        setTimeout(() => {
+        window.setTimeout(() => {
           if (!this.view.hasFocus) this.hideFloatBtn();
         }, 120);
       };
@@ -418,8 +418,8 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
       }
 
       schedule(delayMs: number, recomputeDiff: boolean): void {
-        if (this.timer) clearTimeout(this.timer);
-        this.timer = setTimeout(() => {
+        if (this.timer !== null) window.clearTimeout(this.timer);
+        this.timer = window.setTimeout(() => {
           this.timer = null;
           if (!activeViews.has(this.view)) return;
           if (recomputeDiff) {
@@ -434,8 +434,8 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
       }
 
       private scheduleSelectionCheck(delayMs: number): void {
-        if (this.selTimer) clearTimeout(this.selTimer);
-        this.selTimer = setTimeout(() => {
+        if (this.selTimer !== null) window.clearTimeout(this.selTimer);
+        this.selTimer = window.setTimeout(() => {
           this.selTimer = null;
           this.updateFloatBtn();
         }, delayMs);
@@ -468,9 +468,7 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
         this.pendingSel = { from: sel.from, to: sel.to, quote: rawQuote };
         const doc = this.view.dom.ownerDocument;
         if (!this.floatBtn) {
-          const btn = doc.createElement('button');
-          btn.type = 'button';
-          btn.className = 'si-obs-float-btn';
+          const btn = createEl('button', { cls: 'si-obs-float-btn', attr: { type: 'button' } });
           btn.addEventListener('mousedown', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -504,21 +502,21 @@ export function createSideinkCm6Extension(callbacks: Cm6InteractionCallbacks): S
         const top = topY > 52 ? topY - 36 : (cTo || anchor).bottom + 6;
         this.floatBtn.style.left = `${Math.round(left)}px`;
         this.floatBtn.style.top = `${Math.round(top)}px`;
-        this.floatBtn.style.display = 'inline-flex';
+        this.floatBtn.classList.add('is-visible');
       }
 
       private hideFloatBtn(): void {
-        if (this.selTimer) {
-          clearTimeout(this.selTimer);
+        if (this.selTimer !== null) {
+          window.clearTimeout(this.selTimer);
           this.selTimer = null;
         }
         this.pendingSel = null;
-        if (this.floatBtn) this.floatBtn.style.display = 'none';
+        if (this.floatBtn) this.floatBtn.classList.remove('is-visible');
       }
 
       destroy(): void {
-        if (this.timer) clearTimeout(this.timer);
-        if (this.selTimer) clearTimeout(this.selTimer);
+        if (this.timer !== null) window.clearTimeout(this.timer);
+        if (this.selTimer !== null) window.clearTimeout(this.selTimer);
         this.view.dom.removeEventListener('mousedown', this.onMouseDown);
         this.view.dom.removeEventListener('keydown', this.onKeyDown);
         this.view.dom.removeEventListener('focusout', this.onBlur);

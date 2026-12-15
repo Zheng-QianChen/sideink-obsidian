@@ -1,7 +1,7 @@
 import { Modal, Notice, type App } from 'obsidian';
 import type { CommentCategory, ReviewThreadV2 } from './core/index.js';
 import type { ObsidianStrings } from './i18n.js';
-import { getReviewerHex, resolveReviewerColor } from './reviewer-colors.js';
+import { resolveReviewerColor } from './reviewer-colors.js';
 
 export interface FigureBoxSubmitPayload {
   kind: 'rect' | 'point';
@@ -22,15 +22,12 @@ function clearEl(el: HTMLElement): void {
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
-  doc: Document,
+  _doc: Document,
   tag: K,
   className?: string,
   text?: string,
 ): HTMLElementTagNameMap[K] {
-  const node = doc.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
+  return createEl(tag, { cls: className, text });
 }
 
 function describeRegion(x: number, y: number, w: number, h: number, isZh: boolean): string {
@@ -88,22 +85,19 @@ export class SideinkFigureAnnotatorModal extends Modal {
     this.imgEl = img;
 
     const overlay = el(doc, 'div', 'si-obs-fig-overlay');
-    const activeBox = el(doc, 'div', 'si-obs-fig-box is-active');
-    activeBox.style.display = 'none';
+    const activeBox = el(doc, 'div', 'si-obs-fig-box is-active is-hidden');
     overlay.appendChild(activeBox);
 
     // Draw existing figure boxes
     this.existingThreads.forEach((thr, idx) => {
       if (thr.anchor.kind !== 'figure') return;
-      const box = el(doc, 'div', 'si-obs-fig-box');
-      const color = getReviewerHex(resolveReviewerColor(thr.author, thr.authorRole));
-      box.style.borderColor = color;
+      const rc = resolveReviewerColor(thr.author, thr.authorRole);
+      const box = el(doc, 'div', `si-obs-fig-box si-rc-${rc}`);
       box.style.left = `${(thr.anchor.x * 100).toFixed(2)}%`;
       box.style.top = `${(thr.anchor.y * 100).toFixed(2)}%`;
       box.style.width = `${Math.max(2, thr.anchor.w * 100).toFixed(2)}%`;
       box.style.height = `${Math.max(2, thr.anchor.h * 100).toFixed(2)}%`;
       const tag = el(doc, 'span', 'si-obs-fig-tag', `#${idx + 1} ${thr.author}`);
-      tag.style.background = color;
       box.appendChild(tag);
       box.title = `${thr.author}: ${thr.body}`;
       overlay.appendChild(box);
@@ -130,13 +124,13 @@ export class SideinkFigureAnnotatorModal extends Modal {
 
     const syncBoxDom = () => {
       if (!this.rect) {
-        activeBox.style.display = 'none';
+        activeBox.classList.add('is-hidden');
         coordInfo.textContent = t.figModalNoBox;
         return;
       }
       const { x, y, w, h } = this.rect;
       const isPoint = w < 0.015 && h < 0.015;
-      activeBox.style.display = 'block';
+      activeBox.classList.remove('is-hidden');
       activeBox.style.left = `${(x * 100).toFixed(2)}%`;
       activeBox.style.top = `${(y * 100).toFixed(2)}%`;
       activeBox.style.width = `${(isPoint ? 2.4 : w * 100).toFixed(2)}%`;
@@ -279,7 +273,7 @@ export class SideinkFigureAnnotatorModal extends Modal {
       const scale = Math.min(1, maxDim / Math.max(nw, nh));
       const cw = Math.max(1, Math.round(nw * scale));
       const ch = Math.max(1, Math.round(nh * scale));
-      const canvas = this.contentEl.ownerDocument.createElement('canvas');
+      const canvas = createEl('canvas');
       canvas.width = cw;
       canvas.height = ch;
       const ctx = canvas.getContext('2d');
